@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Howard — Lo genial que soy</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        /* Estilo más masculino: tonos oscuros, tipografía moderna y líneas rectas */
+        body {
+            margin: 0;
+            padding: 0;
+            color: #e6eef8;
+            font-family: 'Segoe UI', 'Montserrat', Arial, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+                /* Fondos: coloca tus imágenes en la carpeta `assets/` con estos nombres:
+                    - assets/gtr.jpg
+                    - assets/python.png
+                    - assets/spiderman.png
+                    - assets/batman.png
+                    Si no están presentes, el gradiente oscuro quedará como fondo.
+                */
+                /* Logos (Python, Spiderman, Batman) y gradiente. El Nissan GTR se renderiza en .hero para evitar recortes. */
+                background-image: linear-gradient(135deg, #071426 0%, #0b1220 100%);
+        }
+
+        .container {
+            text-align: center;
+            padding: 70px 20px 60px 20px;
+            position: relative;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #f0f6ff;
+            font-size: 3rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin: 0 0 18px 0;
+            text-transform: uppercase;
+            text-shadow: 0 6px 18px rgba(0,0,0,0.7);
+        }
+
+        .subtitle {
+            color: #9fb8d9;
+            margin-bottom: 22px;
+            font-weight: 600;
+        }
+
+        .roman-img {
+            width: 100%;
+            max-width: 320px;
+            margin: 18px auto 8px auto;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            cursor: pointer;
+            border-radius: 8px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.6), 0 4px 10px rgba(0,0,0,0.5);
+            border: 2px solid rgba(255,255,255,0.06);
+        }
+
+        .messages {
+            background: rgba(8, 14, 24, 0.6);
+            padding: 26px 22px;
+            border-radius: 12px;
+            margin: 26px auto;
+            max-width: 820px;
+            box-shadow: 0 8px 30px rgba(2,8,20,0.6);
+            backdrop-filter: blur(4px);
+        }
+
+        .message, .message-start {
+            font-size: 1.05rem;
+            color: #dbefff;
+            margin: 14px 0;
+            padding: 14px;
+            border-left: 6px solid #1f9ae0;
+            background: rgba(255,255,255,0.02);
+            border-radius: 8px;
+            box-shadow: 0 4px 14px rgba(2,8,20,0.6);
+        }
+
+        /* Control de visibilidad de mensajes: mejor con opacity + max-height para evitar contenedores vacíos */
+        .message {
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: opacity 0.45s ease-in-out, max-height 0.45s ease-in-out, transform 0.25s;
+        }
+
+        .message.show {
+            opacity: 1;
+            max-height: 300px; /* espacio suficiente para el contenido */
+        }
+
+        .message strong { color: #ffffff; }
+
+    /* Contenedor de elementos flotantes (entre hero y contenido) */
+        .floating {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            top: 0;
+            left: 0;
+            overflow: visible;
+            z-index: 1; /* entre el hero y el contenido */
+        }
+
+        /* Hero: imagen grande del Nissan GTR que ocupa todo el fondo sin recortes raros */
+        .hero {
+            position: fixed;
+            inset: 0;
+            z-index: 0; /* debajo de flotantes y contenido; aumentamos visualmente su presencia en mobile */
+            pointer-events: none;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end; /* que el coche 'apoye' en la parte baja de la pantalla */
+            overflow: hidden;
+            padding-bottom: 6vh; /* separa ligeramente el coche del borde inferior */
+        }
+
+        .hero img {
+            /* Mostrar coche sin recortes importantes: usar contain y centrar en la parte inferior */
+            width: auto;
+            height: 92vh;
+            max-width: 140%;
+            object-fit: contain; /* no recorta el coche */
+            object-position: center bottom; /* foco en la parte baja del coche */
+            filter: brightness(0.26) saturate(0.9) contrast(0.95);
+            opacity: 0.96;
+            transform: translateY(2vh);
+        }
+
+        .float-item {
+            position: absolute;
+            top: 0; /* el script sobreescribe top con vh aleatorio */
+            animation: floatUp 18s linear infinite;
+            opacity: 0.6; /* menos transparente: más visible pero aún de fondo */
+            transform-origin: center;
+            will-change: transform, opacity;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .float-item img { display: block; max-width: 100%; height: auto; filter: saturate(0.9) blur(0.2px); opacity: 0.95; }
+
+        /* Logos fijos en esquinas para asegurar visibilidad (útiles en mobile) */
+        .corner-logo {
+            position: fixed;
+            width: 140px;
+            height: auto;
+            z-index: 6; /* más alto para que siempre queden encima */
+            pointer-events: none;
+            opacity: 0.98;
+            filter: drop-shadow(0 6px 18px rgba(0,0,0,0.6));
+        }
+        .logo-python { right: 18px; top: 18px; }
+        .logo-spider { left: 18px; top: 18px; }
+        .logo-batman { right: 18px; bottom: 18px; }
+        .logo-goku { left: 18px; bottom: 18px; }
+
+        @keyframes floatUp {
+            /* Mover desde la posición inicial (establecida por JS con top) hacia arriba fuera de la pantalla */
+            0% { transform: translateY(0vh) rotate(0deg) scale(0.95); opacity: 1; }
+            100% { transform: translateY(-140vh) rotate(360deg) scale(1); opacity: 0; }
+        }
+
+        @media (max-width: 1024px) {
+            h1 { font-size: 2.2rem; }
+            .roman-img { max-width: 260px; }
+            .hero img { height: 68vh; max-width: 180%; transform: translateY(1vh); }
+            body { background-size: 110px auto, 80px auto, 80px auto, cover; }
+            .float-item { opacity: 0.48; }
+            .messages { max-width: 90%; padding: 20px; }
+            .corner-logo { width: 120px; }
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 1.9rem; }
+            .subtitle { font-size: 0.95rem; }
+            .container { padding: 38px 14px 32px 14px; }
+            .roman-img { max-width: 200px; }
+            .hero img { height: 60vh; max-width: 220%; transform: translateY(2vh); }
+            .messages { padding: 16px; max-width: 94%; }
+            .message, .message-start { font-size: 0.98rem; }
+            .float-item { opacity: 0.42; }
+            /* reducir tamaño de flotantes y frecuencia visual */
+            .float-item img { max-width: 120px; }
+            .corner-logo { width: 100px; }
+        }
+
+        @media (max-width: 480px) {
+            /* Móvil: mostrar hero más visible (mayor tamaño y contraste) pero detrás del contenido */
+            .hero { display: flex; }
+            /* Hacemos que el GTR ocupe más altura y tenga más presencia visual en mobile */
+            .hero img { height: 62vh; max-width: 240%; opacity: 0.9; filter: brightness(0.42) saturate(1.05) contrast(0.98); transform: translateY(0); }
+            .container { padding: 20px 12px 36px 12px; }
+            h1 { font-size: 1.45rem; }
+            .subtitle { font-size: 0.9rem; }
+            .messages { padding: 14px; max-width: 96%; background: rgba(2,6,12,0.78); border-left: 4px solid #1f9ae0; }
+            .roman-img { max-width: 150px; margin: 8px auto 6px; }
+                    /* En móvil usamos solo el gradiente como fondo para evitar superposiciones visuales
+                        (los logos se muestran como corner-logos fijos encima). */
+                    body { background-image: linear-gradient(135deg, #071426 0%, #0b1220 100%); background-position: center; background-size: cover; background-repeat: no-repeat; background-attachment: fixed; }
+            /* Flotantes mucho más sutiles y pequeños en móvil */
+            .float-item { opacity: 0.12; }
+            .float-item img { max-width: 64px; }
+            .message, .message-start { font-size: 0.98rem; }
+            /* Aumentar contraste del texto dentro del mensaje */
+            .message, .message-start { color: #eaf6ff; }
+            .corner-logo { width: 72px; opacity: 0.7; }
+            .logo-python { right: 10px; top: 8px; }
+            .logo-spider { left: 8px; top: 8px; }
+            .logo-batman { right: 8px; bottom: 8px; }
+            .logo-goku { left: 8px; bottom: 8px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero con Nissan GTR como imagen de fondo (coloca assets/GTR.png) -->
+    <div class="hero">
+        <img src="assets/GTR.png" onerror="this.onerror=null;this.src='https://via.placeholder.com/1600x900?text=GTR'" alt="Nissan GTR">
+    </div>
+    <div class="floating" id="floating"></div>
+    <!-- Logos fijos en esquinas para asegurar que se vean en mobile -->
+    <img class="corner-logo logo-python" src="assets/python.png" onerror="this.onerror=null;this.src='https://via.placeholder.com/140x140?text=Python'" alt="Python">
+    <img class="corner-logo logo-spider" src="assets/spider-man.png" onerror="this.onerror=null;this.src='https://via.placeholder.com/140x140?text=Spider'" alt="Spider-Man">
+    <img class="corner-logo logo-batman" src="assets/batman.png" onerror="this.onerror=null;this.src='https://via.placeholder.com/140x140?text=Batman'" alt="Batman">
+    <img class="corner-logo logo-goku" src="assets/gokussj.png" onerror="this.onerror=null;this.src='https://via.placeholder.com/140x140?text=Goku'" alt="Goku">
+    
+    <div class="container">
+        <h1>Howard</h1>
+        <div class="subtitle">Fuerte. Inteligente. Imparable.</div>
+        
+    <!-- Imagen de Roman Reigns (GIF). Coloca tu GIF en assets/roman.gif. Si no existe, se usará un placeholder remoto -->
+    <img src="assets/roman.gif" onerror="this.onerror=null;this.src='https://via.placeholder.com/400x400?text=Roman+Reigns'" alt="Roman Reigns" class="roman-img" id="roman-img">
+        
+        <div class="message-start">Haz clic en Roman Reigns 5 veces para revelar lo genial que soy.</div>
+        
+        <div class="messages">
+            <div class="message">Soy <strong>Howard</strong> y me dedico a la programación: he desarrollado un <strong>sistema para restaurantes</strong> completo con gestión de pedidos y administración.</div>
+            <div class="message">Creé <strong>CineVibes</strong>, un sistema para ver películas con catálogo, valoraciones y listas personalizadas.</div>
+            <div class="message">Diseño páginas pensadas para enamorar: landing pages y experiencias románticas que conectan emociones y diseño.</div>
+            <div class="message">He creado un <strong>juego</strong> completo (gameplay, lógica y distribución) y además una <strong>web temática de Dragon Ball</strong> con contenido y galerías interactivas.</div>
+            <div class="message">Trabajo con Python y otras tecnologías; convierto ideas en proyectos funcionales y elegantes.</div>
+        </div>
+    </div>
+
+    <script>
+        // Lógica de mostrar mensajes al hacer clic 5 veces (usa clase .show)
+        let messageIndex = 0;
+        const messages = document.querySelectorAll('.message');
+        const roman = document.getElementById('roman-img');
+        // Aseguramos que ningún mensaje tenga la clase show al inicio
+        messages.forEach(msg => msg.classList.remove('show'));
+
+        roman.addEventListener('click', () => {
+            if (messageIndex < messages.length) {
+                const m = messages[messageIndex];
+                m.classList.add('show');
+                // desplazar suavemente al mensaje mostrado para que siempre sea visible
+                setTimeout(() => m.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 120);
+                messageIndex++;
+            }
+            // efecto pequeño al clic
+            roman.style.transform = 'translateY(-6px) scale(1.02)';
+            setTimeout(() => roman.style.transform = '', 160);
+        });
+
+        // Generar elementos flotantes: usa imágenes que el usuario colocará en assets/
+        function createFloating() {
+            const container = document.getElementById('floating');
+            const item = document.createElement('div');
+            item.className = 'float-item';
+
+            // Rutas esperadas en la carpeta assets/
+            const candidates = [
+                'assets/GTR.png',
+                'assets/python.png',
+                'assets/spider-man.png',
+                'assets/batman.png',
+                'assets/goku.png',
+                'assets/gokussj.png'
+            ];
+
+            // Ajustar probabilidades para móviles (menos python) y seleccionar src
+            const w = window.innerWidth;
+            let src;
+            if (w <= 480) {
+                // en móvil, reducir probabilidad de python: elegir entre GTR/spiderman/batman/goku con menor chance de python
+                    // en móvil evitamos que los flotantes usen python o spider-man para no duplicar
+                    const mobileCandidates = ['assets/GTR.png','assets/batman.png','assets/goku.png'];
+                    const idx = Math.floor(Math.random() * mobileCandidates.length);
+                    src = mobileCandidates[idx];
+            } else {
+                src = candidates[Math.floor(Math.random() * candidates.length)];
+            }
+            const img = document.createElement('img');
+            img.src = src;
+            img.alt = '';
+            // Si la imagen no existe o falla la carga, la removemos para evitar iconos rotos
+            img.onerror = () => { item.remove(); };
+
+            // Ajustes de tamaño aleatorio razonable y apariencia más de fondo
+            // tamaño adaptativo: en móvil reducir y hacer python más pequeño
+            let size = 80 + Math.floor(Math.random() * 160);
+            if (w <= 480) size = 48 + Math.floor(Math.random() * 56);
+            if (src && src.includes('python')) size = Math.min(size, 90);
+            img.width = size;
+            // Menos transparencia: opacidad entre 0.4 y 0.9 para que se vean mejor
+            img.style.opacity = (0.4 + Math.random() * 0.5).toFixed(2);
+            // rotación inicial
+            img.style.transform = `rotate(${Math.floor(Math.random() * 40 - 20)}deg)`;
+
+            item.appendChild(img);
+            // posición aleatoria horizontal
+            item.style.left = (5 + Math.random() * 90) + '%';
+            // establecer una posición vertical inicial aleatoria (0vh - 100vh)
+            const startTop = Math.floor(Math.random() * 100); // en vh
+            item.style.top = startTop + 'vh';
+            // velocidad más lenta y variable para dar sensación de fondo (18-30s)
+            item.style.animationDuration = (18 + Math.random() * 12) + 's';
+            item.style.animationDelay = (Math.random() * 4) + 's';
+            item.style.zIndex = 0;
+            container.appendChild(item);
+            // remoción tras una duración mayor que la animación para que duren más tiempo
+            setTimeout(() => item.remove(), (parseFloat(item.style.animationDuration) + 2) * 1000 + 800);
+        }
+
+        // Llamada periódica: usa imágenes (no emojis). Coloca tus imágenes en assets/ con los nombres indicados.
+        // Crear flotantes con intervalo ajustable según ancho de pantalla
+        function getFloatInterval() {
+            const w = window.innerWidth;
+            if (w <= 480) return 1400; // móvil: menos frecuentes
+            if (w <= 768) return 1100; // tablet pequeño
+            if (w <= 1024) return 900; // tablet
+            return 700; // escritorio
+        }
+
+        let floatTimer = setInterval(createFloating, getFloatInterval());
+        // ajustar si el usuario redimensiona
+        window.addEventListener('resize', () => {
+            clearInterval(floatTimer);
+            floatTimer = setInterval(createFloating, getFloatInterval());
+        });
+
+        // Asegurarnos de que el contenido principal esté por encima de los flotantes
+        const containerEl = document.querySelector('.container');
+        if (containerEl) containerEl.style.zIndex = 2;
+    </script>
+</body>
+</html>
