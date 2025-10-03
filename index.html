@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Para mi Ixel 💖</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(120deg, #f8ffae 0%, #43c6ac 100%);
+            font-family: 'Segoe Script', 'Arial', cursive;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            text-align: center;
+            padding: 60px 20px 40px 20px;
+            position: relative;
+        }
+
+        h1 {
+            color: #ff69b4;
+            font-size: 3em;
+            text-shadow: 0 0 20px #fff, 2px 2px 8px #ffb6c1;
+            animation: pulse 2s infinite;
+            letter-spacing: 2px;
+        }
+
+        .stitch-gif {
+            width: 100%;
+            max-width: 270px;
+            margin: 25px auto 10px auto;
+            transition: transform 0.3s;
+            cursor: pointer;
+            border-radius: 30px;
+            box-shadow: 0 0 30px #ffb6c1;
+        }
+
+        .messages {
+            background: linear-gradient(120deg, #fff6f6 0%, #ffe3e3 100%);
+            padding: 28px 24px;
+            border-radius: 30px;
+            margin: 25px auto;
+            max-width: 650px;
+            box-shadow: 0 0 30px #ffd6e0;
+        }
+
+        .message, .message-start {
+            font-size: 1.18rem;
+            color: #ff69b4;
+            margin: 18px 0;
+            padding: 18px;
+            border-left: 6px solid #ff69b4;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 12px;
+            transition: opacity 0.5s ease-in-out;
+            box-shadow: 0 0 10px #ffe3e3;
+        }
+
+        .hearts {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .heart, .stitch-float, .rose-float {
+            position: absolute;
+            animation: float 6s linear infinite;
+            opacity: 0;
+        }
+
+        .heart {
+            color: #ff69b4;
+            font-size: 24px;
+            filter: drop-shadow(0 0 6px #fff);
+        }
+
+        .stitch-float {
+            width: 30px;
+            height: 30px;
+        }
+
+        .rose-float {
+            width: 32px;
+            height: 32px;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* 🌟 Responsive Design */
+        @media (max-width: 1024px) {
+            .container {
+                padding: 40px 8px 30px 8px;
+            }
+            .messages {
+                padding: 20px 10px;
+                max-width: 95vw;
+            }
+            h1 {
+                font-size: 2.1em;
+            }
+            .stitch-gif {
+                max-width: 180px;
+            }
+        }
+        @media (max-width: 768px) {
+            .container {
+                padding: 25px 4px 18px 4px;
+            }
+            h1 {
+                font-size: 1.5em;
+                padding: 0 4px;
+            }
+            .messages {
+                padding: 12px 4px;
+                max-width: 99vw;
+            }
+            .message, .message-start {
+                font-size: 0.98rem;
+                padding: 8px;
+            }
+            .stitch-gif {
+                max-width: 120px;
+            }
+        }
+        @media (max-width: 480px) {
+            .container {
+                padding: 40px 2px 30px 2px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: flex-start;
+                min-height: 100vh;
+            }
+            h1 {
+                font-size: 1.3em;
+                padding: 0 2px 18px 2px;
+                margin-bottom: 10px;
+            }
+            .stitch-gif {
+                max-width: 160px;
+                margin: 30px auto 18px auto;
+                display: block;
+            }
+            .messages {
+                padding: 10px 2px;
+                max-width: 98vw;
+                margin-top: 18px;
+            }
+            .message, .message-start {
+                font-size: 1rem;
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hearts" id="hearts"></div>
+    
+    <div class="container">
+        <h1>Para Ixel, la chica que me enamora</h1>
+        
+        <img src="https://1.bp.blogspot.com/-tpbMDjdy7HA/WDZycowlduI/AAAAAAADye4/pdPhrLikLqQYPqnU7sAJ8QFBYJmbhnVsQCLcB/s1600/AS000681_04.gif" alt="Stitch Amor" class="stitch-gif" id="stitch-gif">
+        
+        <div class="message-start">
+            Haz click en Stitch 5 veces para descubrir tus mensajes especiales, Ixel 💖
+        </div>
+        
+        <div class="messages">
+            <div class="message">Ixel, desde que te conocí no dejo de pensar en ti. 😊</div>
+            <div class="message">Tu sonrisa ilumina mis días y me inspira a ser mejor. 🌟</div>
+            <div class="message">Me encanta cada momento a tu lado, eres increíble. 😊</div>
+            <div class="message">Espero poder hacerte sonreír tanto como tú me haces feliz. 💖</div>
+            <div class="message">¡Me encantaría conocerte más y compartir cosas bonitas contigo! 🎉</div>
+    </div>
+
+    <script>
+        let messageIndex = 0;
+        const messages = document.querySelectorAll('.message');
+        const stitchGif = document.getElementById('stitch-gif');
+
+        // Ocultar todos los mensajes al inicio
+        messages.forEach(msg => msg.style.display = "none");
+
+        // Mostrar mensajes uno por uno al hacer clic en Stitch
+        stitchGif.addEventListener('click', () => {
+            if (messageIndex < messages.length) {
+                messages[messageIndex].style.display = "block";
+                messages[messageIndex].style.opacity = "1";
+                messageIndex++;
+            }
+        });
+
+        // Generar corazones y Stitch flotantes
+        function createFloatingElement() {
+            const rand = Math.random();
+            const element = document.createElement('div');
+            if (rand < 0.4) {
+                element.innerHTML = '❤️';
+                element.className = 'heart';
+                element.style.fontSize = Math.random() * 20 + 15 + 'px';
+            } else if (rand < 0.7) {
+                element.className = 'stitch-float';
+                element.innerHTML = `<img src="https://upload.wikimedia.org/wikipedia/en/thumb/d/d2/Stitch_%28Lilo_%26_Stitch%29.svg/800px-Stitch_%28Lilo_%26_Stitch%29.svg.png" width="30" height="30">`;
+            } else {
+                element.className = 'rose-float';
+                element.innerHTML = `<img src="https://images.emojiterra.com/google/noto-emoji/unicode-15/color/512px/1f339.png" width="32" height="32" alt="Rosa">`;
+            }
+            element.style.left = Math.random() * 100 + '%';
+            element.style.animationDuration = Math.random() * 3 + 4 + 's';
+            element.style.animationDelay = Math.random() * 2 + 's';
+            document.getElementById('hearts').appendChild(element);
+            setTimeout(() => element.remove(), 6000);
+        }
+
+        setInterval(createFloatingElement, 100);
+
+        // Reiniciar el GIF para que se repita infinito
+        function restartGif() {
+            stitchGif.src = stitchGif.src;
+        }
+
+        setInterval(restartGif, 4000);
+    </script>
+</body>
+</html>
